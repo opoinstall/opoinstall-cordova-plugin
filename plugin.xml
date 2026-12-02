@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plugin id="opoinstall-cordova-plugin" version="1.0.0"
+    xmlns="http://apache.org/cordova/ns/plugins/1.0" 
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <name>opoinstall</name>
+
+    <preference name="OPOINSTALL_APPKEY"/>
+    <preference name="OPOINSTALL_SCHEME"/>
+
+    <!-- android -->
+    <platform name="android">
+	
+        <js-module name="opoinstall" src="www/opoinstall-cordova-plugin.js">
+            <clobbers target="opoinstall" />
+        </js-module>
+	
+        <config-file target="res/xml/config.xml" parent="/*">
+            <feature name="OpoInstallPlugin">
+                <param name="android-package" value="io.opoinstall.cordova.OpoInstallPlugin"/>
+				<param name="onload" value="true" />
+            </feature>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/*">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+            <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+        </config-file>
+		
+        <config-file target="AndroidManifest.xml" parent="/manifest/application">
+            <meta-data
+                android:name="com.opoinstall.APP_KEY"
+                android:value="$OPOINSTALL_APPKEY"/>
+        </config-file>
+
+        <config-file target="AndroidManifest.xml" parent="/manifest/application/activity[@android:name='MainActivity']">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="$OPOINSTALL_SCHEME" />
+            </intent-filter>
+        </config-file>
+
+        <edit-config file="AndroidManifest.xml" target="/manifest/application/activity[@android:name='MainActivity']" mode="merge">
+            <activity android:launchMode="singleTask"/>
+        </edit-config>
+
+        <source-file src="src/android/OpoInstallPlugin.java" target-dir="src/io/opoinstall/cordova" />
+        <lib-file src="src/android/lib/OpoInstall_v2.1.0.jar" target-dir="libs" />
+
+    </platform>
+    
+    <!-- ios -->
+    <platform name="ios">
+
+        <js-module name="opoinstall" src="www/opoinstall-cordova-plugin.js">
+            <clobbers target="opoinstall" />
+        </js-module>
+
+        <config-file target="config.xml" parent="/*">
+            <feature name="OpoInstallPlugin">
+                <param name="ios-package" value="CDVOpoInstall"/>
+                <param name="onload" value="true" />
+            </feature>
+        </config-file>
+
+        <!-- appkey 由 SDK 从 Info.plist 读取 -->
+        <config-file target="*-Info.plist" parent="com.opoinstall.APP_KEY">
+            <string>$OPOINSTALL_APPKEY</string>
+        </config-file>
+
+        <!-- 注册 scheme，用于一键拉起 -->
+        <config-file target="*-Info.plist" parent="CFBundleURLTypes">
+            <array>
+                <dict>
+                    <key>CFBundleURLSchemes</key>
+                    <array>
+                        <string>$OPOINSTALL_SCHEME</string>
+                    </array>
+                </dict>
+            </array>
+        </config-file>
+        
+        <!-- Plugin source code -->
+        <header-file src="src/ios/CDVOpoInstall.h" />
+        <source-file src="src/ios/CDVOpoInstall.m" />
+	<source-file src="src/ios/AppDelegate+OpoInstallSDK.m" />
+        <header-file src="src/ios/CDVOpoInstallStorage.h" />
+        <source-file src="src/ios/CDVOpoInstallStorage.m" />
+        <header-file src="src/ios/libs/OpoInstallSDK.h" />
+	<header-file src="src/ios/libs/OpoInstallData.h" />
+        <header-file src="src/ios/libs/OpoInstallSharePlatform.h" />
+        <framework src="src/ios/libs/OpoInstallSDK.xcframework" custom="true" />
+
+        <framework src="Security.framework" />
+        <framework src="SystemConfiguration.framework" />
+
+    </platform>
+</plugin>
