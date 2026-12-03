@@ -16,7 +16,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/OpoInstall/cordova-plugin-opoinstall.git"
+    "url": "https://github.com/opoinstall/opoinstall-cordova-plugin.git"
   },
   "author": "opoinstall",
   "license": "MIT",
